@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
+from huggingface_hub import hf_hub_download
 
 # ------------------------------------------------------------
 # Tourism Recommendation System | Streamlit application
@@ -37,26 +38,44 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-@st.cache_data
-def load_data():
-   return pd.read_csv(BASE_DIR / "tourism_cleaned_fixed.csv")
-
 @st.cache_resource
 def load_models():
-    reg_model = joblib.load(BASE_DIR / "regression_model.pkl")
-    classifier_bundle = joblib.load(BASE_DIR / "visitmode_classifier.pkl")
+
+    # Download trained models from Hugging Face
+    reg_path = hf_hub_download(
+        repo_id="Priya88123/tourism-recommendation-models",
+        filename="regression_model.pkl"
+    )
+
+    clf_path = hf_hub_download(
+        repo_id="Priya88123/tourism-recommendation-models",
+        filename="visitmode_classifier.pkl"
+    )
+
+    # Load downloaded models
+    reg_model = joblib.load(reg_path)
+    classifier_bundle = joblib.load(clf_path)
+
+    # Handle classifier bundle
     if isinstance(classifier_bundle, dict) and "model" in classifier_bundle:
         clf_model = classifier_bundle["model"]
         classifier_features = classifier_bundle.get("features", [])
     else:
         clf_model = classifier_bundle
         classifier_features = [
-            "VisitYear", "VisitMonth", "AttractionTypeId",
-            "UserVisitCount", "AttractionPopularity"
+            "VisitYear",
+            "VisitMonth",
+            "AttractionTypeId",
+            "UserVisitCount",
+            "AttractionPopularity"
         ]
-    similarity = pd.read_pickle(BASE_DIR / "similarity_matrix.pkl")
-    return reg_model, clf_model, classifier_features, similarity
 
+    # Keep similarity matrix locally
+    similarity = pd.read_pickle(
+        BASE_DIR / "similarity_matrix.pkl"
+    )
+
+    return reg_model, clf_model, classifier_features, similarity
 
 def numeric_column(data, preferred, fallback=None, default=0):
     if preferred in data.columns:
