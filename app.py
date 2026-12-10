@@ -40,7 +40,7 @@ st.markdown("""
 
 @st.cache_data
 def load_data():
-    return pd.read_csv(BASE_DIR / "tourism_cleaned.csv")
+    return pd.read_csv(BASE_DIR / "tourism_cleaned_fixed.csv")
     
 @st.cache_resource
 def load_models():
