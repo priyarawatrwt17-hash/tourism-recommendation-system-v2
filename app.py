@@ -38,6 +38,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+@st.cache_data
+def load_data():
+    return pd.read_csv(BASE_DIR / "tourism_cleaned.csv")
+    
 @st.cache_resource
 def load_models():
 
